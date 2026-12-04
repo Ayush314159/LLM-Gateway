@@ -1,9 +1,10 @@
 // Entry point for the LLM Gateway Express server.
-// Configures JSON parsing, mounts health, OpenAI-compatible, and admin routes, and starts listening.
+// Loads pricing into memory, configures JSON parsing, mounts routes, and starts listening.
 
 const express = require('express');
 const config = require('./config');
 const { query } = require('./db');
+const { loadPricing } = require('./services/logger');
 const chatRoute = require('./routes/chat');
 const modelsRoute = require('./routes/models');
 const adminRoute = require('./routes/admin');
@@ -44,8 +45,10 @@ app.use((req, res) => {
 });
 
 if (require.main === module) {
-  app.listen(config.port, () => {
-    console.log(`LLM Gateway listening on port ${config.port}`);
+  loadPricing().finally(() => {
+    app.listen(config.port, () => {
+      console.log(`LLM Gateway listening on port ${config.port}`);
+    });
   });
 }
 

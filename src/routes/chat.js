@@ -1,13 +1,21 @@
 // Handles POST /v1/chat/completions in OpenAI chat format.
-// Authenticates, validates input, delegates to the retry/fallback router, and formats the response.
+// Flow: timer -> auth -> rateLimit -> validate -> cache check -> router -> save cache -> log -> respond.
 
 const crypto = require('crypto');
 const express = require('express');
 const auth = require('../middleware/auth');
+const rateLimit = require('../middleware/rateLimit');
 const { routeChat } = require('../services/router');
+const { isCacheable, buildCacheKey, getCachedResponse, saveCachedResponse } = require('../services/cache');
+const { calculateCost, logRequest } = require('../services/logger');
 
 const router = express.Router();
 const ALLOWED_ROLES = new Set(['system', 'user', 'assistant']);
+
+function startTimer(req, res, next) {
+  req.requestStartTime = Date.now();
+  next();
+}
 
 function validateChatBody(body) {
   if (!body || typeof body !== 'object') {
@@ -37,16 +45,60 @@ function validateChatBody(body) {
   return null;
 }
 
-router.post('/', auth, async (req, res) => {
-  const startTime = Date.now();
+router.post('/', startTimer, auth, rateLimit, async (req, res) => {
+  const startTime = req.requestStartTime || Date.now();
   const validationError = validateChatBody(req.body);
   if (validationError) {
+    await logRequest({
+      apiKeyId: req.apiKey.id,
+      status: 'error',
+      latencyMs: Date.now() - startTime,
+      errorMessage: validationError,
+    });
     return res.status(400).json({
       error: { message: validationError, type: 'invalid_request_error' },
     });
   }
 
   const { model, messages, temperature, max_tokens } = req.body;
+  const cacheable = isCacheable(temperature);
+  const cacheKey = cacheable ? buildCacheKey({ model, messages, temperature, max_tokens }) : null;
+
+  if (cacheable) {
+    const cached = await getCachedResponse(cacheKey);
+    if (cached) {
+      const latencyMs = Date.now() - startTime;
+      const cachedProvider = (cached.x_gateway && cached.x_gateway.provider) || null;
+      const usage = cached.usage || {};
+
+      const responseBody = {
+        ...cached,
+        x_gateway: {
+          ...(cached.x_gateway || {}),
+          provider: cachedProvider,
+          cache_hit: true,
+          attempts: 0,
+          latency_ms: latencyMs,
+          cost_usd: 0,
+        },
+      };
+
+      await logRequest({
+        apiKeyId: req.apiKey.id,
+        provider: cachedProvider,
+        model: cached.model || null,
+        status: 'success',
+        promptTokens: usage.prompt_tokens || 0,
+        completionTokens: usage.completion_tokens || 0,
+        costUsd: 0,
+        latencyMs,
+        cacheHit: true,
+        attempts: 0,
+      });
+
+      return res.json(responseBody);
+    }
+  }
 
   try {
     const { result, provider, attempts } = await routeChat({
@@ -56,8 +108,14 @@ router.post('/', auth, async (req, res) => {
       max_tokens,
     });
     const latencyMs = Date.now() - startTime;
+    const costUsd = await calculateCost(
+      provider,
+      result.model,
+      result.prompt_tokens,
+      result.completion_tokens
+    );
 
-    return res.json({
+    const responseBody = {
       id: `chatcmpl-${crypto.randomBytes(12).toString('hex')}`,
       object: 'chat.completion',
       created: Math.floor(Date.now() / 1000),
@@ -79,10 +137,37 @@ router.post('/', auth, async (req, res) => {
         cache_hit: false,
         attempts,
         latency_ms: latencyMs,
-        cost_usd: 0,
+        cost_usd: costUsd,
       },
+    };
+
+    if (cacheable) {
+      await saveCachedResponse(cacheKey, responseBody);
+    }
+
+    await logRequest({
+      apiKeyId: req.apiKey.id,
+      provider,
+      model: result.model,
+      status: 'success',
+      promptTokens: result.prompt_tokens,
+      completionTokens: result.completion_tokens,
+      costUsd,
+      latencyMs,
+      cacheHit: false,
+      attempts,
     });
+
+    return res.json(responseBody);
   } catch (err) {
+    const latencyMs = Date.now() - startTime;
+    await logRequest({
+      apiKeyId: req.apiKey.id,
+      status: 'error',
+      latencyMs,
+      attempts: err.attempts || 0,
+      errorMessage: err.message || 'All providers failed',
+    });
     return res.status(502).json({
       error: { message: err.message || 'All providers failed', type: 'upstream_error' },
     });

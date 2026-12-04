@@ -17,7 +17,7 @@
 - [x] `services/router.js`; chat route uses it; response includes `x_gateway.provider` and `attempts`
 
 ## Phase 4: Rate limit, cache, cost logging
-- [ ] `middleware/rateLimit.js`, `services/cache.js`, `services/logger.js`, wired into the chat route
+- [x] `middleware/rateLimit.js`, `services/cache.js`, `services/logger.js`, wired into the chat route
 
 ## Phase 5: Dashboard and measurements
 - [ ] `dashboard/app.py` + `requirements.txt`; run `streamlit run dashboard/app.py` and confirm it loads without errors
