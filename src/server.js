@@ -1,0 +1,45 @@
+// Entry point for the LLM Gateway Express server.
+// Configures JSON parsing, mounts routes and health checks, and begins listening on PORT.
+
+const express = require('express');
+const config = require('./config');
+const { query } = require('./db');
+
+const app = express();
+app.use(express.json({ limit: '1mb' }));
+
+// Health check verifies both that Express is responsive and Postgres accepts queries.
+app.get('/health', async (req, res) => {
+  try {
+    await query('SELECT 1');
+    res.json({ status: 'ok', database: 'connected' });
+  } catch (err) {
+    res.status(500).json({
+      error: { message: 'Database health check failed', type: 'database_error' },
+    });
+  }
+});
+
+// Handle malformed JSON payloads with the standard error shape.
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: { message: 'Invalid JSON request body', type: 'invalid_request_error' },
+    });
+  }
+  return next(err);
+});
+
+app.use((req, res) => {
+  res.status(404).json({
+    error: { message: `Route not found: ${req.method} ${req.path}`, type: 'not_found_error' },
+  });
+});
+
+if (require.main === module) {
+  app.listen(config.port, () => {
+    console.log(`LLM Gateway listening on port ${config.port}`);
+  });
+}
+
+module.exports = app;

@@ -1,0 +1,21 @@
+{
+  "name": "llm-gateway",
+  "version": "1.0.0",
+  "description": "An Express LLM Gateway with auth, rate limiting, response caching, retries, fallback, Postgres logging, and a Streamlit dashboard.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "db:setup": "node src/db/setup.js",
+    "key:create": "node scripts/createKey.js",
+    "loadtest": "node scripts/loadTest.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
