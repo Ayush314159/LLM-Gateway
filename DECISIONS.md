@@ -1,7 +1,10 @@
 # Decisions
 
 - **Express v4 (`^4.21.2`)**: Used Express 4 instead of Express 5 for maximum stability and standard CommonJS middleware patterns.
+- **Updated model IDs (2026-12-04)**:
+  - `llama-3.1-8b-instant` returned `"does not exist or you do not have access to it"` from Groq; replaced recommendation with `openai/gpt-oss-20b` (`$0.17` input / `$0.36` output per 1M tokens, verified on Groq `/openai/v1/models` and `/openai/v1/chat/completions`).
+  - `gemini-2.5-flash` returned HTTP 404 (`"no longer available to new users"`) from Gemini; replaced recommendation with `gemini-3.5-flash-lite` (`$0.30` input / `$2.50` output per 1M tokens, per Google's deprecation message and AI Studio pricing docs).
 - **Model pricing in `src/db/seed.sql`**:
-  - Groq `llama-3.1-8b-instant`: `$0.05` input / `$0.08` output per 1M tokens.
-  - Gemini `gemini-2.5-flash`: `$0.30` input / `$2.50` output per 1M tokens.
+  - Groq (`GROQ_MODEL` = `openai/gpt-oss-20b`): `$0.17` input / `$0.36` output per 1M tokens.
+  - Gemini (`GEMINI_MODEL` = `gemini-3.5-flash-lite`): `$0.30` input / `$2.50` output per 1M tokens.
   - Mock `mock-model`: `$0` input / `$0` output per 1M tokens.

@@ -8,9 +8,9 @@
 - [x] `server.js` with `/health`
 
 ## Phase 2: First working gateway (Groq only)
-- [ ] `providers/groq.js`, `middleware/auth.js`, `middleware/adminAuth.js`, `routes/admin.js`, `scripts/createKey.js`
-- [ ] `routes/chat.js` calling Groq directly (router comes in phase 3)
-- [ ] `routes/models.js`
+- [x] `providers/groq.js`, `middleware/auth.js`, `middleware/adminAuth.js`, `routes/admin.js`, `scripts/createKey.js`
+- [x] `routes/chat.js` calling Groq directly (router comes in phase 3)
+- [x] `routes/models.js`
 
 ## Phase 3: Multiple providers, retry, fallback
 - [ ] `providers/gemini.js`, `providers/mock.js`, `providers/index.js`, `config.js` fallback order

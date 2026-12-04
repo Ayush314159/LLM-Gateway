@@ -1,9 +1,12 @@
 // Entry point for the LLM Gateway Express server.
-// Configures JSON parsing, mounts routes and health checks, and begins listening on PORT.
+// Configures JSON parsing, mounts health, OpenAI-compatible, and admin routes, and starts listening.
 
 const express = require('express');
 const config = require('./config');
 const { query } = require('./db');
+const chatRoute = require('./routes/chat');
+const modelsRoute = require('./routes/models');
+const adminRoute = require('./routes/admin');
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -19,6 +22,10 @@ app.get('/health', async (req, res) => {
     });
   }
 });
+
+app.use('/v1/chat/completions', chatRoute);
+app.use('/v1/models', modelsRoute);
+app.use('/admin/keys', adminRoute);
 
 // Handle malformed JSON payloads with the standard error shape.
 app.use((err, req, res, next) => {
