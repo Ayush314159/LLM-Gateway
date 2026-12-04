@@ -13,8 +13,8 @@
 - [x] `routes/models.js`
 
 ## Phase 3: Multiple providers, retry, fallback
-- [ ] `providers/gemini.js`, `providers/mock.js`, `providers/index.js`, `config.js` fallback order
-- [ ] `services/router.js`; chat route uses it; response includes `x_gateway.provider` and `attempts`
+- [x] `providers/gemini.js`, `providers/mock.js`, `providers/index.js`, `config.js` fallback order
+- [x] `services/router.js`; chat route uses it; response includes `x_gateway.provider` and `attempts`
 
 ## Phase 4: Rate limit, cache, cost logging
 - [ ] `middleware/rateLimit.js`, `services/cache.js`, `services/logger.js`, wired into the chat route

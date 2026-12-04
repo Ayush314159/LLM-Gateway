@@ -1,10 +1,10 @@
 // Handles POST /v1/chat/completions in OpenAI chat format.
-// Phase 2 version: authenticates, validates input, calls Groq directly, and formats the response.
+// Authenticates, validates input, delegates to the retry/fallback router, and formats the response.
 
 const crypto = require('crypto');
 const express = require('express');
 const auth = require('../middleware/auth');
-const groq = require('../providers/groq');
+const { routeChat } = require('../services/router');
 
 const router = express.Router();
 const ALLOWED_ROLES = new Set(['system', 'user', 'assistant']);
@@ -46,10 +46,15 @@ router.post('/', auth, async (req, res) => {
     });
   }
 
-  const { messages, temperature, max_tokens } = req.body;
+  const { model, messages, temperature, max_tokens } = req.body;
 
   try {
-    const result = await groq.chat({ messages, temperature, max_tokens });
+    const { result, provider, attempts } = await routeChat({
+      model,
+      messages,
+      temperature,
+      max_tokens,
+    });
     const latencyMs = Date.now() - startTime;
 
     return res.json({
@@ -70,16 +75,16 @@ router.post('/', auth, async (req, res) => {
         total_tokens: result.prompt_tokens + result.completion_tokens,
       },
       x_gateway: {
-        provider: 'groq',
+        provider,
         cache_hit: false,
-        attempts: 1,
+        attempts,
         latency_ms: latencyMs,
         cost_usd: 0,
       },
     });
   } catch (err) {
     return res.status(502).json({
-      error: { message: err.message || 'Provider request failed', type: 'upstream_error' },
+      error: { message: err.message || 'All providers failed', type: 'upstream_error' },
     });
   }
 });
