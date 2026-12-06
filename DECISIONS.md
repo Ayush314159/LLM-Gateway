@@ -8,3 +8,5 @@
   - Groq (`GROQ_MODEL` = `openai/gpt-oss-20b`): `$0.17` input / `$0.36` output per 1M tokens.
   - Gemini (`GEMINI_MODEL` = `gemini-3.5-flash-lite`): `$0.30` input / `$2.50` output per 1M tokens.
   - Mock `mock-model`: `$0` input / `$0` output per 1M tokens.
+- **DNS fallback in `src/db.js`**: Added a `dns.Resolver` fallback (`8.8.8.8`, `1.1.1.1`) when OS `dns.lookup` fails for the Neon hostname, because the local DNS resolver intermittently returned `EREFUSED`/`ENOTFOUND` for `*.aws.neon.tech`.
+- **DNS fallback in `dashboard/app.py`**: Added a `dns.google` DoH `hostaddr` fallback for `psycopg2.connect` when OS DNS fails to translate the Neon hostname, keeping `host` intact for TLS SNI.

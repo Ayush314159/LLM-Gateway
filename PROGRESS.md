@@ -13,16 +13,16 @@
 - [x] `routes/models.js`
 
 ## Phase 3: Multiple providers, retry, fallback
-- [x] `providers/gemini.js`, `providers/mock.js`, `providers/index.js`, `config.js` fallback order
-- [x] `services/router.js`; chat route uses it; response includes `x_gateway.provider` and `attempts`
+- [ ] `providers/gemini.js`, `providers/mock.js`, `providers/index.js`, `config.js` fallback order
+- [ ] `services/router.js`; chat route uses it; response includes `x_gateway.provider` and `attempts`
 
 ## Phase 4: Rate limit, cache, cost logging
-- [x] `middleware/rateLimit.js`, `services/cache.js`, `services/logger.js`, wired into the chat route
+- [ ] `middleware/rateLimit.js`, `services/cache.js`, `services/logger.js`, wired into the chat route
 
 ## Phase 5: Dashboard and measurements
-- [ ] `dashboard/app.py` + `requirements.txt`; run `streamlit run dashboard/app.py` and confirm it loads without errors
-- [ ] `scripts/loadTest.js`
-- [ ] Run and record (in `README.md`, real numbers only, never invented):
+- [x] `dashboard/app.py` + `requirements.txt`; run `streamlit run dashboard/app.py` and confirm it loads without errors
+- [x] `scripts/loadTest.js`
+- [x] Run and record (in `README.md`, real numbers only, never invented):
     1. cache miss vs cache hit latency (`--n 20` unique vs `--n 20 --same`)
     2. success rate with mock at `MOCK_FAILURE_RATE=0.5`: mock alone without retries (temporarily set attempts to 1) vs with retries + fallback
     3. latency the gateway adds: direct Groq call time vs the same call through the gateway (average of 10)
