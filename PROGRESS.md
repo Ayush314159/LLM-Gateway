@@ -29,8 +29,8 @@
     4. rate-limit check: 30 requests against a limit of 20 → exactly 10 get 429
 
 ## Phase 6: Documentation and deploy prep
-- [ ] `README.md`: one-paragraph problem statement, an architecture diagram (Mermaid flowchart of: client → auth → rate limit → cache → router → Groq/Gemini/mock → logger → Postgres → dashboard), features, setup steps, API examples with curl, the measured results table, known limitations (in-memory rate limiter, no streaming), future work
-- [ ] `LEARNING.md`: a plain-language walkthrough for a backend beginner. For each file: what it does, why it exists, the key lines to understand, and 1–2 interview questions it answers. End with a "follow one request through the code" section.
-- [ ] `DEPLOY.md`: step-by-step for the human to deploy on Render (web service, build `npm install`, start `npm start`, environment variables) and run the dashboard locally against Neon
-- [ ] Final full run of every "Done when" check from phases 1–4; fix anything broken
-- [ ] Final commit
+- [x] `README.md`: one-paragraph problem statement, an architecture diagram (Mermaid flowchart of: client → auth → rate limit → cache → router → Groq/Gemini/mock → logger → Postgres → dashboard), features, setup steps, API examples with curl, the measured results table, known limitations (in-memory rate limiter, no streaming), future work
+- [x] `LEARNING.md`: a plain-language walkthrough for a backend beginner. For each file: what it does, why it exists, the key lines to understand, and 1–2 interview questions it answers. End with a "follow one request through the code" section.
+- [x] `DEPLOY.md`: step-by-step for the human to deploy on Render (web service, build `npm install`, start `npm start`, environment variables) and run the dashboard locally against Neon
+- [x] Final full run of every "Done when" check from phases 1–4; fix anything broken
+- [x] Final commit
